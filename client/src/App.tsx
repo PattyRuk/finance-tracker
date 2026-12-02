@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import { AccountsPage } from "./pages/AccountsPage";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
+import { TransactionsPage } from "./pages/TransactionsPage";
 
 function App() {
   return (
@@ -18,15 +19,7 @@ function App() {
             }
           />
 
-          <Route
-            path="transactions"
-            element={
-              <PlaceholderPage
-                title="Transactions"
-                description="Record and review balanced journal entries."
-              />
-            }
-          />
+          <Route path="transactions" element={<TransactionsPage />} />
 
           <Route path="accounts" element={<AccountsPage />} />
 
