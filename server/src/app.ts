@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import { accountsRouter } from "./routes/accounts.routes.js";
+import { transactionsRouter } from "./routes/transactions.routes.js";
 import { errorHandler } from "./middleware/error.js";
 
 const app = express();
@@ -13,6 +14,18 @@ app.get("/api/v1/health", (_req, res) => {
 });
 
 app.use("/api/v1/accounts", accountsRouter);
+app.use("/api/v1/transactions", transactionsRouter);
+
+// Return JSON for unknown routes instead of Express's default HTML page.
+app.use((_req, res) => {
+  res.status(404).json({
+    error: {
+      code: "NOT_FOUND",
+      message: "Route not found.",
+    },
+  });
+});
+
 app.use(errorHandler);
 
 export { app };
