@@ -1,0 +1,97 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id           String          @id @default(cuid())
+  email        String          @unique
+  passwordHash String?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  accounts     LedgerAccount[]
+  entries      JournalEntry[]
+  budgets      Budget[]
+  bills        RecurringBill[]
+}
+
+model LedgerAccount {
+  id             String          @id @default(cuid())
+  userId         String
+  name           String
+  accountType    String
+  parentId       String?
+  isActive       Boolean         @default(true)
+  createdAt      DateTime        @default(now())
+  user           User            @relation(fields: [userId], references: [id])
+  parent         LedgerAccount?  @relation("AccountTree", fields: [parentId], references: [id])
+  children       LedgerAccount[] @relation("AccountTree")
+  lines          JournalLine[]
+  budgets        Budget[]
+  billsAsExpense RecurringBill[] @relation("ExpenseAccount")
+  billsAsPayment RecurringBill[] @relation("PaymentAccount")
+
+  @@index([userId])
+}
+
+model JournalEntry {
+  id          String        @id @default(cuid())
+  userId      String
+  entryDate   DateTime
+  description String
+  reference   String?
+  status      String        @default("DRAFT")
+  createdAt   DateTime      @default(now())
+  user        User          @relation(fields: [userId], references: [id])
+  lines       JournalLine[]
+
+  @@index([userId, entryDate])
+}
+
+model JournalLine {
+  id              String        @id @default(cuid())
+  journalEntryId  String
+  ledgerAccountId String
+  debitCents      Int           @default(0)
+  creditCents     Int           @default(0)
+  memo            String?
+  entry           JournalEntry  @relation(fields: [journalEntryId], references: [id], onDelete: Cascade)
+  account         LedgerAccount @relation(fields: [ledgerAccountId], references: [id])
+
+  @@index([journalEntryId])
+  @@index([ledgerAccountId])
+}
+
+model Budget {
+  id                String        @id @default(cuid())
+  userId            String
+  categoryAccountId String
+  month             String
+  limitCents        Int
+  createdAt         DateTime      @default(now())
+  user              User          @relation(fields: [userId], references: [id])
+  categoryAccount   LedgerAccount @relation(fields: [categoryAccountId], references: [id])
+
+  @@unique([userId, categoryAccountId, month])
+}
+
+model RecurringBill {
+  id               String        @id @default(cuid())
+  userId           String
+  name             String
+  expenseAccountId String
+  paymentAccountId String
+  amountCents      Int
+  frequency        String
+  nextDueDate      DateTime
+  isActive         Boolean       @default(true)
+  user             User          @relation(fields: [userId], references: [id])
+  expenseAccount   LedgerAccount @relation("ExpenseAccount", fields: [expenseAccountId], references: [id])
+  paymentAccount   LedgerAccount @relation("PaymentAccount", fields: [paymentAccountId], references: [id])
+
+  @@index([userId])
+}
