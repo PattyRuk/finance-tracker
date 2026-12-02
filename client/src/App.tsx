@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import { AccountsPage } from "./pages/AccountsPage";
+import { DashboardPage } from "./pages/DashboardPage";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
 import { TransactionsPage } from "./pages/TransactionsPage";
 
@@ -9,18 +10,8 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route element={<Layout />}>
-          <Route
-            index
-            element={
-              <PlaceholderPage
-                title="Dashboard"
-                description="Income, expenses, and recent activity will appear here."
-              />
-            }
-          />
-
+          <Route index element={<DashboardPage />} />
           <Route path="transactions" element={<TransactionsPage />} />
-
           <Route path="accounts" element={<AccountsPage />} />
 
           <Route
