@@ -4,6 +4,7 @@ import { accountsRouter } from "./routes/accounts.routes.js";
 import { transactionsRouter } from "./routes/transactions.routes.js";
 import { dashboardRouter } from "./routes/dashboard.routes.js";
 import { budgetsRouter } from "./routes/budgets.routes.js";
+import { recurringBillsRouter } from "./routes/recurringBills.routes.js";
 import { errorHandler } from "./middleware/error.js";
 
 const app = express();
@@ -19,6 +20,7 @@ app.use("/api/v1/accounts", accountsRouter);
 app.use("/api/v1/transactions", transactionsRouter);
 app.use("/api/v1/dashboard", dashboardRouter);
 app.use("/api/v1/budgets", budgetsRouter);
+app.use("/api/v1/recurring-bills", recurringBillsRouter);
 
 // Return JSON for unknown routes instead of Express's default HTML page.
 app.use((_req, res) => {
