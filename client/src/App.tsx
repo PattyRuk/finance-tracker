@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import { AccountsPage } from "./pages/AccountsPage";
+import { BudgetsPage } from "./pages/BudgetsPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
 import { TransactionsPage } from "./pages/TransactionsPage";
@@ -13,16 +14,7 @@ function App() {
           <Route index element={<DashboardPage />} />
           <Route path="transactions" element={<TransactionsPage />} />
           <Route path="accounts" element={<AccountsPage />} />
-
-          <Route
-            path="budgets"
-            element={
-              <PlaceholderPage
-                title="Budgets"
-                description="Set monthly spending limits by category."
-              />
-            }
-          />
+          <Route path="budgets" element={<BudgetsPage />} />
 
           <Route
             path="bills"
