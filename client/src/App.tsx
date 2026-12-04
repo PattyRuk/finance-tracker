@@ -1,10 +1,11 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import { Layout } from "./components/Layout";
 import { AccountsPage } from "./pages/AccountsPage";
+import { BillsPage } from "./pages/BillsPage";
 import { BudgetsPage } from "./pages/BudgetsPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
 import { TransactionsPage } from "./pages/TransactionsPage";
+import { Layout } from "./components/Layout";
 
 function App() {
   return (
@@ -15,16 +16,7 @@ function App() {
           <Route path="transactions" element={<TransactionsPage />} />
           <Route path="accounts" element={<AccountsPage />} />
           <Route path="budgets" element={<BudgetsPage />} />
-
-          <Route
-            path="bills"
-            element={
-              <PlaceholderPage
-                title="Bills"
-                description="Track recurring bills and upcoming due dates."
-              />
-            }
-          />
+          <Route path="bills" element={<BillsPage />} />
 
           <Route
             path="reports"
