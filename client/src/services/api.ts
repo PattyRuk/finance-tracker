@@ -37,3 +37,27 @@ export async function apiRequest<T>(
 
   return (await response.json()) as T;
 }
+
+export async function downloadFile(path: string, filename: string) {
+  const response = await fetch(`${API_BASE}${path}`);
+
+  if (!response.ok) {
+    const body = (await response
+      .json()
+      .catch(() => null)) as ErrorResponse | null;
+
+    throw new Error(body?.error?.message ?? "Something went wrong.");
+  }
+
+  const blob = await response.blob();
+  const url = window.URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  window.URL.revokeObjectURL(url);
+}

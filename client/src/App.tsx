@@ -4,6 +4,7 @@ import { BillsPage } from "./pages/BillsPage";
 import { BudgetsPage } from "./pages/BudgetsPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
+import { ReportsPage } from "./pages/ReportsPage";
 import { TransactionsPage } from "./pages/TransactionsPage";
 import { Layout } from "./components/Layout";
 
@@ -17,16 +18,7 @@ function App() {
           <Route path="accounts" element={<AccountsPage />} />
           <Route path="budgets" element={<BudgetsPage />} />
           <Route path="bills" element={<BillsPage />} />
-
-          <Route
-            path="reports"
-            element={
-              <PlaceholderPage
-                title="Reports"
-                description="Review category summaries and cash flow."
-              />
-            }
-          />
+          <Route path="reports" element={<ReportsPage />} />
 
           <Route
             path="*"
