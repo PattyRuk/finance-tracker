@@ -17,7 +17,7 @@ export function Layout() {
           <p className="text-xs font-semibold uppercase tracking-widest text-slate-400">
             Finance Tracker
           </p>
-          <h1 className="mt-1 text-xl font-bold">My Money</h1>
+          <h1 className="mt-1 text-xl font-bold">FinTrack</h1>
         </div>
 
         <nav className="grid gap-1">
