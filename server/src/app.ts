@@ -1,5 +1,8 @@
 import express from "express";
 import cors from "cors";
+import cookieParser from "cookie-parser";
+import { attachUser } from "./middleware/auth.js";
+import { authRouter } from "./routes/auth.routes.js";
 import { accountsRouter } from "./routes/accounts.routes.js";
 import { transactionsRouter } from "./routes/transactions.routes.js";
 import { dashboardRouter } from "./routes/dashboard.routes.js";
@@ -12,11 +15,14 @@ const app = express();
 
 app.use(cors({ origin: "http://localhost:5173", credentials: true }));
 app.use(express.json());
+app.use(cookieParser());
+app.use(attachUser);
 
 app.get("/api/v1/health", (_req, res) => {
   res.json({ status: "ok" });
 });
 
+app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/accounts", accountsRouter);
 app.use("/api/v1/transactions", transactionsRouter);
 app.use("/api/v1/dashboard", dashboardRouter);
