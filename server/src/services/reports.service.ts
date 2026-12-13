@@ -1,8 +1,5 @@
 import { prisma } from "../config/prisma.js";
 
-// Part A uses one seeded user. Part B will replace this with the logged-in user.
-const devUserId = "dev-user";
-
 function startOfDay(date: string) {
   return new Date(`${date}T00:00:00.000Z`);
 }
@@ -51,13 +48,13 @@ function csvValue(value: string | number) {
   return `"${text}"`;
 }
 
-export async function getCategorySummary(month: string) {
+export async function getCategorySummary(userId: string, month: string) {
   const start = monthStart(month);
   const end = nextMonthStart(month);
 
   const categories = await prisma.ledgerAccount.findMany({
     where: {
-      userId: devUserId,
+      userId,
       accountType: "EXPENSE",
       isActive: true,
     },
@@ -67,11 +64,11 @@ export async function getCategorySummary(month: string) {
   const lines = await prisma.journalLine.findMany({
     where: {
       account: {
-        userId: devUserId,
+        userId,
         accountType: "EXPENSE",
       },
       entry: {
-        userId: devUserId,
+        userId,
         status: "POSTED",
         entryDate: {
           gte: start,
@@ -98,14 +95,14 @@ export async function getCategorySummary(month: string) {
   }));
 }
 
-export async function getCashFlow(from: string, to: string) {
+export async function getCashFlow(userId: string, from: string, to: string) {
   const fromDate = startOfDay(from);
   const toDate = startOfNextDay(to);
 
   const lines = await prisma.journalLine.findMany({
     where: {
       entry: {
-        userId: devUserId,
+        userId,
         status: "POSTED",
         entryDate: {
           gte: fromDate,
@@ -150,13 +147,17 @@ export async function getCashFlow(from: string, to: string) {
   }));
 }
 
-export async function getTransactionsCsv(from: string, to: string) {
+export async function getTransactionsCsv(
+  userId: string,
+  from: string,
+  to: string
+) {
   const fromDate = startOfDay(from);
   const toDate = startOfNextDay(to);
 
   const transactions = await prisma.journalEntry.findMany({
     where: {
-      userId: devUserId,
+      userId,
       status: "POSTED",
       entryDate: {
         gte: fromDate,

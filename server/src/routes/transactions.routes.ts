@@ -1,5 +1,6 @@
 import { Router, type Response } from "express";
 import { z } from "zod";
+import { requireAuth } from "../middleware/auth.js";
 import {
   listTransactions,
   getTransaction,
@@ -10,6 +11,8 @@ import {
 } from "../services/transactions.service.js";
 
 export const transactionsRouter = Router();
+
+transactionsRouter.use(requireAuth);
 
 const lineSchema = z
   .object({
@@ -72,8 +75,8 @@ function invalidAccount(res: Response) {
   });
 }
 
-transactionsRouter.get("/", async (_req, res) => {
-  const transactions = await listTransactions();
+transactionsRouter.get("/", async (req, res) => {
+  const transactions = await listTransactions(req.user!.id);
   res.json({ data: transactions });
 });
 
@@ -81,6 +84,7 @@ transactionsRouter.post("/", async (req, res) => {
   const input = transactionSchema.parse(req.body);
 
   const accountsAreValid = await allAccountsBelongToUser(
+    req.user!.id,
     input.lines.map((line) => line.ledgerAccountId)
   );
 
@@ -89,12 +93,12 @@ transactionsRouter.post("/", async (req, res) => {
     return;
   }
 
-  const transaction = await createTransaction(input);
+  const transaction = await createTransaction(req.user!.id, input);
   res.status(201).json({ data: transaction });
 });
 
 transactionsRouter.get("/:id", async (req, res) => {
-  const transaction = await getTransaction(req.params.id);
+  const transaction = await getTransaction(req.user!.id, req.params.id);
 
   if (!transaction) {
     notFound(res);
@@ -109,6 +113,7 @@ transactionsRouter.patch("/:id", async (req, res) => {
   const input = transactionSchema.parse(req.body);
 
   const accountsAreValid = await allAccountsBelongToUser(
+    req.user!.id,
     input.lines.map((line) => line.ledgerAccountId)
   );
 
@@ -117,7 +122,11 @@ transactionsRouter.patch("/:id", async (req, res) => {
     return;
   }
 
-  const transaction = await updateTransaction(req.params.id, input);
+  const transaction = await updateTransaction(
+    req.user!.id,
+    req.params.id,
+    input
+  );
 
   if (!transaction) {
     notFound(res);
@@ -128,7 +137,7 @@ transactionsRouter.patch("/:id", async (req, res) => {
 });
 
 transactionsRouter.delete("/:id", async (req, res) => {
-  const deleted = await deleteTransaction(req.params.id);
+  const deleted = await deleteTransaction(req.user!.id, req.params.id);
 
   if (!deleted) {
     notFound(res);

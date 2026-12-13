@@ -1,8 +1,5 @@
 import { prisma } from "../config/prisma.js";
 
-// Part A uses one seeded user. Part B will replace this with the logged-in user.
-const devUserId = "dev-user";
-
 type TransactionLineInput = {
   ledgerAccountId: string;
   debitCents: number;
@@ -18,38 +15,41 @@ type TransactionInput = {
   lines: TransactionLineInput[];
 };
 
-export function listTransactions() {
+export function listTransactions(userId: string) {
   return prisma.journalEntry.findMany({
-    where: { userId: devUserId },
+    where: { userId },
     include: { lines: true },
     orderBy: [{ entryDate: "desc" }, { createdAt: "desc" }],
   });
 }
 
-export function getTransaction(id: string) {
+export function getTransaction(userId: string, id: string) {
   return prisma.journalEntry.findFirst({
-    where: { id, userId: devUserId },
+    where: { id, userId },
     include: { lines: true },
   });
 }
 
-export async function allAccountsBelongToUser(accountIds: string[]) {
+export async function allAccountsBelongToUser(
+  userId: string,
+  accountIds: string[]
+) {
   const uniqueAccountIds = [...new Set(accountIds)];
 
   const count = await prisma.ledgerAccount.count({
     where: {
       id: { in: uniqueAccountIds },
-      userId: devUserId,
+      userId,
     },
   });
 
   return count === uniqueAccountIds.length;
 }
 
-export function createTransaction(input: TransactionInput) {
+export function createTransaction(userId: string, input: TransactionInput) {
   return prisma.journalEntry.create({
     data: {
-      userId: devUserId,
+      userId,
       entryDate: input.entryDate,
       description: input.description,
       reference: input.reference ?? null,
@@ -67,8 +67,12 @@ export function createTransaction(input: TransactionInput) {
   });
 }
 
-export async function updateTransaction(id: string, input: TransactionInput) {
-  const existing = await getTransaction(id);
+export async function updateTransaction(
+  userId: string,
+  id: string,
+  input: TransactionInput
+) {
+  const existing = await getTransaction(userId, id);
   if (!existing) return null;
 
   return prisma.$transaction(async (tx) => {
@@ -96,8 +100,8 @@ export async function updateTransaction(id: string, input: TransactionInput) {
   });
 }
 
-export async function deleteTransaction(id: string) {
-  const existing = await getTransaction(id);
+export async function deleteTransaction(userId: string, id: string) {
+  const existing = await getTransaction(userId, id);
   if (!existing) return false;
 
   await prisma.$transaction([

@@ -1,5 +1,6 @@
 import { Router, type Response } from "express";
 import { z } from "zod";
+import { requireAuth } from "../middleware/auth.js";
 import {
   createBudget,
   deleteBudget,
@@ -8,6 +9,8 @@ import {
 } from "../services/budgets.service.js";
 
 export const budgetsRouter = Router();
+
+budgetsRouter.use(requireAuth);
 
 const monthSchema = z
   .string()
@@ -68,14 +71,14 @@ function duplicateBudget(res: Response) {
 
 budgetsRouter.get("/", async (req, res) => {
   const query = listQuerySchema.parse(req.query);
-  const budgets = await listBudgets(query.month);
+  const budgets = await listBudgets(req.user!.id, query.month);
 
   res.json({ data: budgets });
 });
 
 budgetsRouter.post("/", async (req, res) => {
   const input = createSchema.parse(req.body);
-  const result = await createBudget(input);
+  const result = await createBudget(req.user!.id, input);
 
   if ("error" in result) {
     if (result.error === "ACCOUNT_NOT_FOUND") {
@@ -97,7 +100,11 @@ budgetsRouter.post("/", async (req, res) => {
 
 budgetsRouter.patch("/:id", async (req, res) => {
   const changes = updateSchema.parse(req.body);
-  const budget = await updateBudget(req.params.id, changes.limitCents);
+  const budget = await updateBudget(
+    req.user!.id,
+    req.params.id,
+    changes.limitCents
+  );
 
   if (!budget) {
     budgetNotFound(res);
@@ -108,7 +115,7 @@ budgetsRouter.patch("/:id", async (req, res) => {
 });
 
 budgetsRouter.delete("/:id", async (req, res) => {
-  const deleted = await deleteBudget(req.params.id);
+  const deleted = await deleteBudget(req.user!.id, req.params.id);
 
   if (!deleted) {
     budgetNotFound(res);

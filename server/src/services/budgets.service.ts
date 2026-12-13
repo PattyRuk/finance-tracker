@@ -1,8 +1,5 @@
 import { prisma } from "../config/prisma.js";
 
-// Part A uses one seeded user. Part B will replace this with the logged-in user.
-const devUserId = "dev-user";
-
 function monthRange(month: string) {
   const start = new Date(`${month}-01T00:00:00.000Z`);
   const end = new Date(start);
@@ -13,7 +10,7 @@ function monthRange(month: string) {
 
 async function addActuals<
   T extends { categoryAccountId: string; limitCents: number }
->(budgets: T[], month: string) {
+>(userId: string, budgets: T[], month: string) {
   const { start, end } = monthRange(month);
   const categoryIds = [
     ...new Set(budgets.map((budget) => budget.categoryAccountId)),
@@ -23,7 +20,7 @@ async function addActuals<
     where: {
       ledgerAccountId: { in: categoryIds },
       entry: {
-        userId: devUserId,
+        userId,
         status: "POSTED",
         entryDate: {
           gte: start,
@@ -55,10 +52,10 @@ async function addActuals<
   });
 }
 
-export async function listBudgets(month: string) {
+export async function listBudgets(userId: string, month: string) {
   const budgets = await prisma.budget.findMany({
     where: {
-      userId: devUserId,
+      userId,
       month,
     },
     include: {
@@ -66,22 +63,25 @@ export async function listBudgets(month: string) {
     },
   });
 
-  const budgetsWithActuals = await addActuals(budgets, month);
+  const budgetsWithActuals = await addActuals(userId, budgets, month);
 
   return budgetsWithActuals.sort((a, b) =>
     a.categoryAccount.name.localeCompare(b.categoryAccount.name)
   );
 }
 
-export async function createBudget(input: {
-  categoryAccountId: string;
-  month: string;
-  limitCents: number;
-}) {
+export async function createBudget(
+  userId: string,
+  input: {
+    categoryAccountId: string;
+    month: string;
+    limitCents: number;
+  }
+) {
   const account = await prisma.ledgerAccount.findFirst({
     where: {
       id: input.categoryAccountId,
-      userId: devUserId,
+      userId,
       isActive: true,
     },
   });
@@ -96,7 +96,7 @@ export async function createBudget(input: {
 
   const existing = await prisma.budget.findFirst({
     where: {
-      userId: devUserId,
+      userId,
       categoryAccountId: input.categoryAccountId,
       month: input.month,
     },
@@ -108,7 +108,7 @@ export async function createBudget(input: {
 
   const budget = await prisma.budget.create({
     data: {
-      userId: devUserId,
+      userId,
       categoryAccountId: input.categoryAccountId,
       month: input.month,
       limitCents: input.limitCents,
@@ -118,16 +118,20 @@ export async function createBudget(input: {
     },
   });
 
-  const [budgetWithActuals] = await addActuals([budget], input.month);
+  const [budgetWithActuals] = await addActuals(userId, [budget], input.month);
 
   return { budget: budgetWithActuals };
 }
 
-export async function updateBudget(id: string, limitCents: number) {
+export async function updateBudget(
+  userId: string,
+  id: string,
+  limitCents: number
+) {
   const existing = await prisma.budget.findFirst({
     where: {
       id,
-      userId: devUserId,
+      userId,
     },
   });
 
@@ -143,16 +147,16 @@ export async function updateBudget(id: string, limitCents: number) {
     },
   });
 
-  const [budgetWithActuals] = await addActuals([budget], budget.month);
+  const [budgetWithActuals] = await addActuals(userId, [budget], budget.month);
 
   return budgetWithActuals;
 }
 
-export async function deleteBudget(id: string) {
+export async function deleteBudget(userId: string, id: string) {
   const existing = await prisma.budget.findFirst({
     where: {
       id,
-      userId: devUserId,
+      userId,
     },
   });
 

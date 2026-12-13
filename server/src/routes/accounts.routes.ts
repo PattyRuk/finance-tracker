@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { z } from "zod";
+import { requireAuth } from "../middleware/auth.js";
 import {
   listAccounts,
   getAccount,
@@ -9,6 +10,8 @@ import {
 } from "../services/accounts.service.js";
 
 export const accountsRouter = Router();
+
+accountsRouter.use(requireAuth);
 
 const accountType = z.enum(["ASSET", "LIABILITY", "EQUITY", "INCOME", "EXPENSE"]);
 
@@ -23,19 +26,19 @@ const updateSchema = z.object({
   isActive: z.boolean().optional(),
 });
 
-accountsRouter.get("/", async (_req, res) => {
-  const accounts = await listAccounts();
+accountsRouter.get("/", async (req, res) => {
+  const accounts = await listAccounts(req.user!.id);
   res.json({ data: accounts });
 });
 
 accountsRouter.post("/", async (req, res) => {
   const input = createSchema.parse(req.body);
-  const account = await createAccount(input);
+  const account = await createAccount(req.user!.id, input);
   res.status(201).json({ data: account });
 });
 
 accountsRouter.get("/:id", async (req, res) => {
-  const account = await getAccount(req.params.id);
+  const account = await getAccount(req.user!.id, req.params.id);
   if (!account) {
     res.status(404).json({ error: { code: "NOT_FOUND", message: "Account not found." } });
     return;
@@ -45,7 +48,7 @@ accountsRouter.get("/:id", async (req, res) => {
 
 accountsRouter.patch("/:id", async (req, res) => {
   const changes = updateSchema.parse(req.body);
-  const account = await updateAccount(req.params.id, changes);
+  const account = await updateAccount(req.user!.id, req.params.id, changes);
   if (!account) {
     res.status(404).json({ error: { code: "NOT_FOUND", message: "Account not found." } });
     return;
@@ -54,7 +57,7 @@ accountsRouter.patch("/:id", async (req, res) => {
 });
 
 accountsRouter.delete("/:id", async (req, res) => {
-  const archived = await archiveAccount(req.params.id);
+  const archived = await archiveAccount(req.user!.id, req.params.id);
   if (!archived) {
     res.status(404).json({ error: { code: "NOT_FOUND", message: "Account not found." } });
     return;

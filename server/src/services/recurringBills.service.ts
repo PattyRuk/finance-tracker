@@ -1,8 +1,5 @@
 import { prisma } from "../config/prisma.js";
 
-// Part A uses one seeded user. Part B will replace this with the logged-in user.
-const devUserId = "dev-user";
-
 const billInclude = {
   expenseAccount: true,
   paymentAccount: true,
@@ -25,6 +22,7 @@ export type BillAccountError =
   | "INVALID_PAYMENT_ACCOUNT";
 
 export async function validateBillAccounts(
+  userId: string,
   expenseAccountId: string,
   paymentAccountId: string
 ): Promise<BillAccountError | null> {
@@ -33,7 +31,7 @@ export async function validateBillAccounts(
   const accounts = await prisma.ledgerAccount.findMany({
     where: {
       id: { in: accountIds },
-      userId: devUserId,
+      userId,
     },
   });
 
@@ -67,10 +65,10 @@ export async function validateBillAccounts(
   return null;
 }
 
-export function listBills(active?: boolean) {
+export function listBills(userId: string, active?: boolean) {
   return prisma.recurringBill.findMany({
     where: {
-      userId: devUserId,
+      userId,
       ...(active === undefined ? {} : { isActive: active }),
     },
     include: billInclude,
@@ -78,18 +76,19 @@ export function listBills(active?: boolean) {
   });
 }
 
-export function getBill(id: string) {
+export function getBill(userId: string, id: string) {
   return prisma.recurringBill.findFirst({
     where: {
       id,
-      userId: devUserId,
+      userId,
     },
     include: billInclude,
   });
 }
 
-export async function createBill(input: RecurringBillInput) {
+export async function createBill(userId: string, input: RecurringBillInput) {
   const accountError = await validateBillAccounts(
+    userId,
     input.expenseAccountId,
     input.paymentAccountId
   );
@@ -100,7 +99,7 @@ export async function createBill(input: RecurringBillInput) {
 
   const bill = await prisma.recurringBill.create({
     data: {
-      userId: devUserId,
+      userId,
       name: input.name,
       expenseAccountId: input.expenseAccountId,
       paymentAccountId: input.paymentAccountId,
@@ -115,14 +114,19 @@ export async function createBill(input: RecurringBillInput) {
   return { bill };
 }
 
-export async function updateBill(id: string, input: RecurringBillInput) {
-  const existing = await getBill(id);
+export async function updateBill(
+  userId: string,
+  id: string,
+  input: RecurringBillInput
+) {
+  const existing = await getBill(userId, id);
 
   if (!existing) {
     return { error: "BILL_NOT_FOUND" as const };
   }
 
   const accountError = await validateBillAccounts(
+    userId,
     input.expenseAccountId,
     input.paymentAccountId
   );
@@ -148,11 +152,11 @@ export async function updateBill(id: string, input: RecurringBillInput) {
   return { bill };
 }
 
-export async function deactivateBill(id: string) {
+export async function deactivateBill(userId: string, id: string) {
   const existing = await prisma.recurringBill.findFirst({
     where: {
       id,
-      userId: devUserId,
+      userId,
     },
   });
 

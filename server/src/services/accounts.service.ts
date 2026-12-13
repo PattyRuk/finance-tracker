@@ -1,25 +1,25 @@
 import { prisma } from "../config/prisma.js";
 
-// Part A uses one seeded user. Part B will replace this with the logged-in user.
-const devUserId = "dev-user";
-
-export function listAccounts() {
+export function listAccounts(userId: string) {
   return prisma.ledgerAccount.findMany({
-    where: { userId: devUserId, isActive: true },
+    where: { userId, isActive: true },
     orderBy: { name: "asc" },
   });
 }
 
-export function getAccount(id: string) {
+export function getAccount(userId: string, id: string) {
   return prisma.ledgerAccount.findFirst({
-    where: { id, userId: devUserId },
+    where: { id, userId },
   });
 }
 
-export function createAccount(input: { name: string; accountType: string }) {
+export function createAccount(
+  userId: string,
+  input: { name: string; accountType: string }
+) {
   return prisma.ledgerAccount.create({
     data: {
-      userId: devUserId,
+      userId,
       name: input.name,
       accountType: input.accountType,
     },
@@ -27,10 +27,11 @@ export function createAccount(input: { name: string; accountType: string }) {
 }
 
 export async function updateAccount(
+  userId: string,
   id: string,
   changes: { name?: string; accountType?: string; isActive?: boolean }
 ) {
-  const account = await getAccount(id);
+  const account = await getAccount(userId, id);
   if (!account) return null;
 
   return prisma.ledgerAccount.update({
@@ -39,8 +40,8 @@ export async function updateAccount(
   });
 }
 
-export async function archiveAccount(id: string) {
-  const account = await getAccount(id);
+export async function archiveAccount(userId: string, id: string) {
+  const account = await getAccount(userId, id);
   if (!account) return false;
 
   await prisma.ledgerAccount.update({

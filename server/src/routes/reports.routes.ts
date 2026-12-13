@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { z } from "zod";
+import { requireAuth } from "../middleware/auth.js";
 import {
   getCashFlow,
   getCategorySummary,
@@ -7,6 +8,8 @@ import {
 } from "../services/reports.service.js";
 
 export const reportsRouter = Router();
+
+reportsRouter.use(requireAuth);
 
 const monthSchema = z
   .string()
@@ -24,21 +27,21 @@ const dateRangeSchema = z
 
 reportsRouter.get("/category-summary", async (req, res) => {
   const query = z.object({ month: monthSchema }).parse(req.query);
-  const data = await getCategorySummary(query.month);
+  const data = await getCategorySummary(req.user!.id, query.month);
 
   res.json({ data });
 });
 
 reportsRouter.get("/cash-flow", async (req, res) => {
   const query = dateRangeSchema.parse(req.query);
-  const data = await getCashFlow(query.from, query.to);
+  const data = await getCashFlow(req.user!.id, query.from, query.to);
 
   res.json({ data });
 });
 
 reportsRouter.get("/transactions.csv", async (req, res) => {
   const query = dateRangeSchema.parse(req.query);
-  const csv = await getTransactionsCsv(query.from, query.to);
+  const csv = await getTransactionsCsv(req.user!.id, query.from, query.to);
 
   res.setHeader("Content-Type", "text/csv; charset=utf-8");
   res.setHeader(

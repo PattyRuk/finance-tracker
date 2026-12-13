@@ -1,5 +1,6 @@
 import { Router, type Response } from "express";
 import { z } from "zod";
+import { requireAuth } from "../middleware/auth.js";
 import {
   createBill,
   deactivateBill,
@@ -9,6 +10,8 @@ import {
 } from "../services/recurringBills.service.js";
 
 export const recurringBillsRouter = Router();
+
+recurringBillsRouter.use(requireAuth);
 
 const billSchema = z.object({
   name: z.string().trim().min(1),
@@ -73,13 +76,13 @@ recurringBillsRouter.get("/", async (req, res) => {
   const active =
     query.active === undefined ? undefined : query.active === "true";
 
-  const bills = await listBills(active);
+  const bills = await listBills(req.user!.id, active);
 
   res.json({ data: bills });
 });
 
 recurringBillsRouter.get("/:id", async (req, res) => {
-  const bill = await getBill(req.params.id);
+  const bill = await getBill(req.user!.id, req.params.id);
 
   if (!bill) {
     sendBillError(res, "BILL_NOT_FOUND");
@@ -91,7 +94,7 @@ recurringBillsRouter.get("/:id", async (req, res) => {
 
 recurringBillsRouter.post("/", async (req, res) => {
   const input = billSchema.parse(req.body);
-  const result = await createBill(input);
+  const result = await createBill(req.user!.id, input);
 
   if ("error" in result) {
     sendBillError(res, result.error!);
@@ -103,7 +106,7 @@ recurringBillsRouter.post("/", async (req, res) => {
 
 recurringBillsRouter.patch("/:id", async (req, res) => {
   const input = billSchema.parse(req.body);
-  const result = await updateBill(req.params.id, input);
+  const result = await updateBill(req.user!.id, req.params.id, input);
 
   if ("error" in result) {
     sendBillError(res, result.error!);
@@ -114,7 +117,7 @@ recurringBillsRouter.patch("/:id", async (req, res) => {
 });
 
 recurringBillsRouter.delete("/:id", async (req, res) => {
-  const deactivated = await deactivateBill(req.params.id);
+  const deactivated = await deactivateBill(req.user!.id, req.params.id);
 
   if (!deactivated) {
     sendBillError(res, "BILL_NOT_FOUND");
