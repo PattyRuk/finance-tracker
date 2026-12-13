@@ -1,4 +1,5 @@
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 const navigation = [
   { label: "Dashboard", to: "/" },
@@ -10,9 +11,17 @@ const navigation = [
 ];
 
 export function Layout() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  async function handleLogout() {
+    await logout();
+    navigate("/login");
+  }
+
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900 md:flex">
-      <aside className="w-full shrink-0 bg-slate-900 px-5 py-6 text-white md:min-h-screen md:w-64">
+      <aside className="w-full shrink-0 bg-slate-900 px-5 py-6 text-white md:flex md:min-h-screen md:w-64 md:flex-col">
         <div className="mb-8">
           <p className="text-xs font-semibold uppercase tracking-widest text-slate-400">
             Finance Tracker
@@ -38,6 +47,17 @@ export function Layout() {
             </NavLink>
           ))}
         </nav>
+
+        <div className="mt-8 border-t border-slate-800 pt-4 md:mt-auto">
+          <p className="truncate px-3 text-xs text-slate-400">{user?.email}</p>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="mt-2 w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white"
+          >
+            Log out
+          </button>
+        </div>
       </aside>
 
       <main className="min-w-0 flex-1 p-5 md:p-8">
