@@ -11,12 +11,23 @@ type ErrorResponse = {
   };
 };
 
+export class ApiError extends Error {
+  status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
 export async function apiRequest<T>(
   path: string,
   options: RequestOptions = {}
 ): Promise<T> {
   const response = await fetch(`${API_BASE}${path}`, {
     method: options.method ?? "GET",
+    credentials: "include",
     headers: options.body
       ? { "Content-Type": "application/json" }
       : undefined,
@@ -28,7 +39,10 @@ export async function apiRequest<T>(
       .json()
       .catch(() => null)) as ErrorResponse | null;
 
-    throw new Error(body?.error?.message ?? "Something went wrong.");
+    throw new ApiError(
+      body?.error?.message ?? "Something went wrong.",
+      response.status
+    );
   }
 
   if (response.status === 204) {
@@ -39,14 +53,19 @@ export async function apiRequest<T>(
 }
 
 export async function downloadFile(path: string, filename: string) {
-  const response = await fetch(`${API_BASE}${path}`);
+  const response = await fetch(`${API_BASE}${path}`, {
+    credentials: "include",
+  });
 
   if (!response.ok) {
     const body = (await response
       .json()
       .catch(() => null)) as ErrorResponse | null;
 
-    throw new Error(body?.error?.message ?? "Something went wrong.");
+    throw new ApiError(
+      body?.error?.message ?? "Something went wrong.",
+      response.status
+    );
   }
 
   const blob = await response.blob();
