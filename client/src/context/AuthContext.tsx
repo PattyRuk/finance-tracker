@@ -33,7 +33,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     getCurrentUser()
       .then((data) => setUser(data))
       .catch((error: unknown) => {
-        // 401 just means "not logged in", so don't log it as an error.
+        // 401 is "not logged in", not logged as an error.
         if (!(error instanceof ApiError && error.status === 401)) {
           console.error(error);
         }
