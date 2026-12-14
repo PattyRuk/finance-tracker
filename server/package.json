@@ -1,7 +1,7 @@
 {
   "name": "server",
   "version": "1.0.0",
-  "description": "",
+  "description": "Express API for the Finance Tracker",
   "main": "index.js",
   "scripts": {
     "test": "vitest run",
