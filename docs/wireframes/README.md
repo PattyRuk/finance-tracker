@@ -1,7 +1,8 @@
 # Wireframes
 
-Low-fidelity wireframes for each screen. The layout is responsive: the sidebar
-collapses above the content on small screens.
+Low-fidelity wireframes for each screen. The layout is responsive: desktop uses
+a collapsible left sidebar, while mobile uses a compact top bar with a menu
+button. The interface also supports light and dark themes.
 
 ## Login and register
 

@@ -19,6 +19,8 @@ Built with React + Vite, TypeScript, Tailwind CSS, Express, Prisma, and SQLite.
 - **Recurring bills** — amounts, frequencies, next due dates, and active status.
 - **Reports** — category spending, monthly cash flow, and CSV export.
 - **Authentication** — register, log in, log out, and session-protected routes.
+- **Interface** — responsive layout with a collapsible desktop sidebar, mobile
+  navigation, light/dark theme support, and polished charts and tables.
 
 ## Screens
 
@@ -36,7 +38,7 @@ Wireframes: [docs/wireframes](docs/wireframes/README.md)
 
 | Area | Technology |
 | --- | --- |
-| Frontend | React 19, Vite, TypeScript, Tailwind CSS, Recharts |
+| Frontend | React 19, Vite, TypeScript, Tailwind CSS, Recharts, Lucide React |
 | Backend | Node.js, Express 5, TypeScript |
 | Database | SQLite with Prisma 7 |
 | Validation | Zod |

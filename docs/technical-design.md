@@ -113,6 +113,8 @@ The API rejects unbalanced transactions with `400 VALIDATION_ERROR` before anyth
 ## 11. Frontend structure
 
 - `src/pages` — one component per screen.
+- The client supports light and dark themes with a persisted preference, a
+  collapsible desktop sidebar, and a compact mobile navigation bar.
 - `src/components` — shared UI such as `Layout` and `ProtectedRoute`.
 - `src/services` — typed fetch wrappers around the API.
 - `src/context/AuthContext.tsx` — current user, loading state, login/register/logout.
