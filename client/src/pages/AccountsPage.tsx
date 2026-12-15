@@ -24,12 +24,20 @@ const typeLabels: Record<AccountType, string> = {
 };
 
 const typeClasses: Record<AccountType, string> = {
-  ASSET: "bg-emerald-50 text-emerald-700",
-  LIABILITY: "bg-rose-50 text-rose-700",
-  EQUITY: "bg-violet-50 text-violet-700",
-  INCOME: "bg-sky-50 text-sky-700",
-  EXPENSE: "bg-amber-50 text-amber-700",
+  ASSET:
+    "bg-emerald-50 text-emerald-700 ring-emerald-600/10 dark:bg-emerald-950/40 dark:text-emerald-300 dark:ring-emerald-400/20",
+  LIABILITY:
+    "bg-rose-50 text-rose-700 ring-rose-600/10 dark:bg-rose-950/40 dark:text-rose-300 dark:ring-rose-400/20",
+  EQUITY:
+    "bg-violet-50 text-violet-700 ring-violet-600/10 dark:bg-violet-950/40 dark:text-violet-300 dark:ring-violet-400/20",
+  INCOME:
+    "bg-sky-50 text-sky-700 ring-sky-600/10 dark:bg-sky-950/40 dark:text-sky-300 dark:ring-sky-400/20",
+  EXPENSE:
+    "bg-amber-50 text-amber-700 ring-amber-600/10 dark:bg-amber-950/40 dark:text-amber-300 dark:ring-amber-400/20",
 };
+
+const inputClass =
+  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-emerald-400 dark:focus:ring-emerald-400/20";
 
 function errorMessage(error: unknown) {
   return error instanceof Error ? error.message : "Something went wrong.";
@@ -105,8 +113,13 @@ export function AccountsPage() {
   return (
     <section>
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-slate-900">Accounts</h1>
-        <p className="mt-2 max-w-2xl text-slate-600">
+        <p className="text-sm font-medium text-emerald-600 dark:text-emerald-400">
+          Ledger
+        </p>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">
+          Accounts
+        </h1>
+        <p className="mt-2 max-w-2xl text-sm text-slate-500 dark:text-slate-400">
           Manage the accounts used by your transactions, such as Chequing,
           Savings, and expense categories.
         </p>
@@ -114,17 +127,17 @@ export function AccountsPage() {
 
       <form
         onSubmit={handleSubmit}
-        className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+        className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"
       >
-        <h2 className="text-lg font-semibold text-slate-900">
+        <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-white">
           Add an account
         </h2>
 
-        <div className="mt-4 grid gap-4 md:grid-cols-[1fr_200px_auto] md:items-end">
-          <label className="grid gap-1 text-sm font-medium text-slate-700">
+        <div className="mt-4 grid gap-4 md:grid-cols-[1fr_220px_auto] md:items-end">
+          <label className="grid gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-300">
             Account name
             <input
-              className="rounded-lg border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/20"
+              className={inputClass}
               value={name}
               onChange={(event) => setName(event.target.value)}
               placeholder="e.g. Savings"
@@ -132,10 +145,10 @@ export function AccountsPage() {
             />
           </label>
 
-          <label className="grid gap-1 text-sm font-medium text-slate-700">
+          <label className="grid gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-300">
             Account type
             <select
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/20"
+              className={inputClass}
               value={accountType}
               onChange={(event) =>
                 setAccountType(event.target.value as AccountType)
@@ -152,7 +165,7 @@ export function AccountsPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-emerald-500 dark:hover:bg-emerald-400"
           >
             {submitting ? "Adding..." : "Add account"}
           </button>
@@ -160,55 +173,72 @@ export function AccountsPage() {
       </form>
 
       {error && (
-        <p className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <p className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300">
           {error}
         </p>
       )}
 
-      <div className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div className="border-b border-slate-200 px-5 py-4">
-          <h2 className="text-lg font-semibold text-slate-900">
+      <div className="mt-6 overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="border-b border-slate-200 px-5 py-4 dark:border-slate-800">
+          <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-white">
             Active accounts
           </h2>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            Accounts available when creating transactions and budgets.
+          </p>
         </div>
 
         {loading ? (
-          <p className="px-5 py-8 text-sm text-slate-500">
+          <p className="px-5 py-8 text-sm text-slate-500 dark:text-slate-400">
             Loading accounts...
           </p>
         ) : accounts.length === 0 ? (
-          <p className="px-5 py-8 text-sm text-slate-500">
-            No active accounts yet. Add one above.
-          </p>
+          <div className="px-5 py-10 text-center">
+            <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
+              No active accounts yet
+            </p>
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              Add your first account above to get started.
+            </p>
+          </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+            <table className="min-w-full divide-y divide-slate-200 text-left text-sm dark:divide-slate-800">
+              <thead className="bg-slate-50 dark:bg-slate-950/40">
                 <tr>
-                  <th className="px-5 py-3 font-medium">Name</th>
-                  <th className="px-5 py-3 font-medium">Type</th>
-                  <th className="px-5 py-3 text-right font-medium">Action</th>
+                  <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    Name
+                  </th>
+                  <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    Type
+                  </th>
+                  <th className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    Action
+                  </th>
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {accounts.map((account) => (
-                  <tr key={account.id}>
-                    <td className="px-5 py-4 font-medium text-slate-900">
+                  <tr
+                    key={account.id}
+                    className="transition hover:bg-slate-50 dark:hover:bg-slate-800/40"
+                  >
+                    <td className="px-5 py-3.5 font-medium text-slate-900 dark:text-white">
                       {account.name}
                     </td>
-                    <td className="px-5 py-4">
+                    <td className="px-5 py-3.5">
                       <span
-                        className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${typeClasses[account.accountType]}`}
+                        className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${typeClasses[account.accountType]}`}
                       >
                         {typeLabels[account.accountType]}
                       </span>
                     </td>
-                    <td className="px-5 py-4 text-right">
+                    <td className="px-5 py-3.5 text-right">
                       <button
                         type="button"
                         onClick={() => handleArchive(account)}
-                        className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-rose-300 hover:text-rose-700"
+                        className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 dark:border-slate-700 dark:text-slate-300 dark:hover:border-rose-800 dark:hover:bg-rose-950/30 dark:hover:text-rose-300"
                       >
                         Archive
                       </button>

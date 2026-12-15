@@ -21,18 +21,9 @@ import {
 import { formatCents } from "../utils/format";
 
 const inputClass =
-  "rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/20";
+  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-emerald-400 dark:focus:ring-emerald-400/20";
 
-const chartColors = [
-  "#0f172a",
-  "#0ea5e9",
-  "#10b981",
-  "#f59e0b",
-  "#ef4444",
-  "#8b5cf6",
-  "#ec4899",
-  "#14b8a6",
-];
+const chartColors = ["#10B981", "#3B82F6", "#6366F1", "#F59E0B", "#EC4899"];
 
 function currentMonth() {
   const now = new Date();
@@ -188,29 +179,40 @@ export function ReportsPage() {
     Expenses: item.expenseCents / 100,
   }));
 
+  const tooltipStyle = {
+    borderRadius: "12px",
+    borderColor: "#e2e8f0",
+    boxShadow: "0 4px 12px rgba(15, 23, 42, 0.08)",
+  };
+
   return (
     <section>
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-slate-900">Reports</h1>
-        <p className="mt-2 max-w-2xl text-slate-600">
+        <p className="text-sm font-medium text-emerald-600 dark:text-emerald-400">
+          Insights
+        </p>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">
+          Reports
+        </h1>
+        <p className="mt-2 max-w-2xl text-sm text-slate-500 dark:text-slate-400">
           Review spending by category, compare income and expenses, and export
           transactions.
         </p>
       </div>
 
       <div className="grid gap-6 xl:grid-cols-2">
-        <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <article className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h2 className="text-lg font-semibold text-slate-900">
+              <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-white">
                 Spending by category
               </h2>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 Posted expense totals for the selected month.
               </p>
             </div>
 
-            <label className="grid gap-1 text-sm font-medium text-slate-700">
+            <label className="grid gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-300">
               Month
               <input
                 className={inputClass}
@@ -226,19 +228,24 @@ export function ReportsPage() {
           </div>
 
           {categoryError && (
-            <p className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+            <p className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300">
               {categoryError}
             </p>
           )}
 
           {categoryLoading ? (
-            <p className="mt-6 text-sm text-slate-500">
+            <p className="mt-6 text-sm text-slate-500 dark:text-slate-400">
               Loading category report...
             </p>
           ) : categoryData.length === 0 ? (
-            <p className="mt-6 text-sm text-slate-500">
-              No expense activity for this month.
-            </p>
+            <div className="mt-6 flex h-72 flex-col items-center justify-center rounded-lg border border-dashed border-slate-200 text-center dark:border-slate-800">
+              <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                No expense activity
+              </p>
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                No posted expenses for this month.
+              </p>
+            </div>
           ) : (
             <div className="mt-6 h-80">
               <ResponsiveContainer width="100%" height="100%">
@@ -248,7 +255,8 @@ export function ReportsPage() {
                     dataKey="value"
                     nameKey="name"
                     outerRadius={110}
-                    label={(entry) => String(entry.name)}
+                    paddingAngle={2}
+                    stroke="none"
                   >
                     {categoryData.map((entry, index) => (
                       <Cell
@@ -261,8 +269,9 @@ export function ReportsPage() {
                     formatter={(value) =>
                       formatCents(Math.round(Number(value ?? 0) * 100))
                     }
+                    contentStyle={tooltipStyle}
                   />
-                  <Legend />
+                  <Legend verticalAlign="bottom" iconType="circle" />
                 </PieChart>
               </ResponsiveContainer>
             </div>
@@ -270,20 +279,24 @@ export function ReportsPage() {
 
           {!categoryLoading && categorySummary.length > 0 && (
             <div className="mt-6 overflow-x-auto">
-              <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-                <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+              <table className="min-w-full divide-y divide-slate-200 text-left text-sm dark:divide-slate-800">
+                <thead className="bg-slate-50 dark:bg-slate-950/40">
                   <tr>
-                    <th className="px-3 py-2 font-medium">Category</th>
-                    <th className="px-3 py-2 text-right font-medium">Spent</th>
+                    <th className="px-3 py-2.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      Category
+                    </th>
+                    <th className="px-3 py-2.5 text-right text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      Spent
+                    </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {categorySummary.map((item) => (
                     <tr key={item.categoryAccountId}>
-                      <td className="px-3 py-2 text-slate-700">
+                      <td className="px-3 py-2.5 text-slate-700 dark:text-slate-300">
                         {item.categoryName}
                       </td>
-                      <td className="px-3 py-2 text-right font-medium text-slate-900">
+                      <td className="px-3 py-2.5 text-right font-medium text-slate-900 tabular-nums dark:text-slate-100">
                         {formatCents(item.actualCents)}
                       </td>
                     </tr>
@@ -294,19 +307,19 @@ export function ReportsPage() {
           )}
         </article>
 
-        <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <article className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h2 className="text-lg font-semibold text-slate-900">
+              <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-white">
                 Cash flow
               </h2>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 Monthly income and expenses for the selected range.
               </p>
             </div>
 
             <div className="flex flex-wrap items-end gap-3">
-              <label className="grid gap-1 text-sm font-medium text-slate-700">
+              <label className="grid gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-300">
                 From
                 <input
                   className={inputClass}
@@ -316,7 +329,7 @@ export function ReportsPage() {
                 />
               </label>
 
-              <label className="grid gap-1 text-sm font-medium text-slate-700">
+              <label className="grid gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-300">
                 To
                 <input
                   className={inputClass}
@@ -333,49 +346,53 @@ export function ReportsPage() {
               type="button"
               onClick={handleDownload}
               disabled={downloading}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-900 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-emerald-700 dark:hover:text-emerald-300 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {downloading ? "Downloading..." : "Download CSV"}
             </button>
           </div>
 
           {downloadError && (
-            <p className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+            <p className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300">
               {downloadError}
             </p>
           )}
 
           {cashFlowError && (
-            <p className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+            <p className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300">
               {cashFlowError}
             </p>
           )}
 
           {cashFlowLoading ? (
-            <p className="mt-6 text-sm text-slate-500">Loading cash flow...</p>
-          ) : cashFlowData.length === 0 ? (
-            <p className="mt-6 text-sm text-slate-500">
-              No cash flow data for this period.
+            <p className="mt-6 text-sm text-slate-500 dark:text-slate-400">
+              Loading cash flow...
             </p>
+          ) : cashFlowData.length === 0 ? (
+            <div className="mt-6 flex h-72 flex-col items-center justify-center rounded-lg border border-dashed border-slate-200 text-center dark:border-slate-800">
+              <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                No cash flow data
+              </p>
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                No posted transactions in this period.
+              </p>
+            </div>
           ) : (
             <div className="mt-6 h-80">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={cashFlowData}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="month" />
-                  <YAxis />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <XAxis dataKey="month" tick={{ fill: "#64748b", fontSize: 12 }} />
+                  <YAxis tick={{ fill: "#64748b", fontSize: 12 }} />
                   <Tooltip
                     formatter={(value) =>
                       formatCents(Math.round(Number(value ?? 0) * 100))
                     }
+                    contentStyle={tooltipStyle}
                   />
                   <Legend />
-                  <Bar dataKey="Income" fill="#10b981" radius={[4, 4, 0, 0]} />
-                  <Bar
-                    dataKey="Expenses"
-                    fill="#f43f5e"
-                    radius={[4, 4, 0, 0]}
-                  />
+                  <Bar dataKey="Income" fill="#10B981" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="Expenses" fill="#F43F5E" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -383,32 +400,40 @@ export function ReportsPage() {
 
           {!cashFlowLoading && cashFlow.length > 0 && (
             <div className="mt-6 overflow-x-auto">
-              <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-                <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+              <table className="min-w-full divide-y divide-slate-200 text-left text-sm dark:divide-slate-800">
+                <thead className="bg-slate-50 dark:bg-slate-950/40">
                   <tr>
-                    <th className="px-3 py-2 font-medium">Month</th>
-                    <th className="px-3 py-2 text-right font-medium">Income</th>
-                    <th className="px-3 py-2 text-right font-medium">
+                    <th className="px-3 py-2.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      Month
+                    </th>
+                    <th className="px-3 py-2.5 text-right text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      Income
+                    </th>
+                    <th className="px-3 py-2.5 text-right text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                       Expenses
                     </th>
-                    <th className="px-3 py-2 text-right font-medium">Net</th>
+                    <th className="px-3 py-2.5 text-right text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      Net
+                    </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {cashFlow.map((item) => (
                     <tr key={item.month}>
-                      <td className="px-3 py-2 text-slate-700">{item.month}</td>
-                      <td className="px-3 py-2 text-right font-medium text-slate-900">
+                      <td className="px-3 py-2.5 text-slate-700 dark:text-slate-300">
+                        {item.month}
+                      </td>
+                      <td className="px-3 py-2.5 text-right font-medium text-slate-900 tabular-nums dark:text-slate-100">
                         {formatCents(item.incomeCents)}
                       </td>
-                      <td className="px-3 py-2 text-right font-medium text-slate-900">
+                      <td className="px-3 py-2.5 text-right font-medium text-slate-900 tabular-nums dark:text-slate-100">
                         {formatCents(item.expenseCents)}
                       </td>
                       <td
-                        className={`px-3 py-2 text-right font-medium ${
+                        className={`px-3 py-2.5 text-right font-medium tabular-nums ${
                           item.netCents >= 0
-                            ? "text-emerald-700"
-                            : "text-rose-700"
+                            ? "text-emerald-600 dark:text-emerald-400"
+                            : "text-rose-600 dark:text-rose-400"
                         }`}
                       >
                         {formatCents(item.netCents)}

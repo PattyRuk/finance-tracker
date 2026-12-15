@@ -20,7 +20,7 @@ type LineInput = {
 };
 
 const inputClass =
-  "rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/20";
+  "w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-emerald-400 dark:focus:ring-emerald-400/20";
 
 function newLine(side: LineSide): LineInput {
   return {
@@ -165,9 +165,7 @@ export function TransactionsPage() {
   }
 
   async function handleDelete(transaction: Transaction) {
-    const confirmed = window.confirm(
-      `Delete "${transaction.description}"?`
-    );
+    const confirmed = window.confirm(`Delete "${transaction.description}"?`);
 
     if (!confirmed) {
       return;
@@ -192,8 +190,13 @@ export function TransactionsPage() {
   return (
     <section>
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-slate-900">Transactions</h1>
-        <p className="mt-2 max-w-2xl text-slate-600">
+        <p className="text-sm font-medium text-emerald-600 dark:text-emerald-400">
+          Ledger
+        </p>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">
+          Transactions
+        </h1>
+        <p className="mt-2 max-w-2xl text-sm text-slate-500 dark:text-slate-400">
           Record balanced journal entries. Every debit must have a matching
           credit.
         </p>
@@ -201,24 +204,24 @@ export function TransactionsPage() {
 
       <form
         onSubmit={handleSubmit}
-        className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+        className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold text-slate-900">
+          <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-white">
             Add a transaction
           </h2>
 
           <button
             type="button"
             onClick={addLine}
-            className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-slate-900 hover:text-slate-900"
+            className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-slate-900 hover:text-slate-900 dark:border-slate-700 dark:text-slate-300 dark:hover:border-slate-500 dark:hover:text-white"
           >
             Add line
           </button>
         </div>
 
-        <div className="mt-4 grid gap-4 md:grid-cols-3">
-          <label className="grid gap-1 text-sm font-medium text-slate-700">
+        <div className="mt-4 grid min-w-0 gap-4 md:grid-cols-3">
+          <label className="grid min-w-0 gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-300">
             Date
             <input
               className={inputClass}
@@ -229,7 +232,7 @@ export function TransactionsPage() {
             />
           </label>
 
-          <label className="grid gap-1 text-sm font-medium text-slate-700">
+          <label className="grid min-w-0 gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-300">
             Description
             <input
               className={inputClass}
@@ -240,7 +243,7 @@ export function TransactionsPage() {
             />
           </label>
 
-          <label className="grid gap-1 text-sm font-medium text-slate-700">
+          <label className="grid min-w-0 gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-300">
             Reference (optional)
             <input
               className={inputClass}
@@ -255,9 +258,9 @@ export function TransactionsPage() {
           {lines.map((line, index) => (
             <div
               key={line.id}
-              className="grid gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3 md:grid-cols-[1fr_130px_150px_auto] md:items-end"
+              className="grid min-w-0 gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-800/40 md:grid-cols-[1fr_140px_160px_auto] md:items-end"
             >
-              <label className="grid gap-1 text-sm font-medium text-slate-700">
+              <label className="grid min-w-0 gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-300">
                 Account
                 <select
                   className={inputClass}
@@ -278,7 +281,7 @@ export function TransactionsPage() {
                 </select>
               </label>
 
-              <label className="grid gap-1 text-sm font-medium text-slate-700">
+              <label className="grid min-w-0 gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-300">
                 Side
                 <select
                   className={inputClass}
@@ -294,7 +297,7 @@ export function TransactionsPage() {
                 </select>
               </label>
 
-              <label className="grid gap-1 text-sm font-medium text-slate-700">
+              <label className="grid min-w-0 gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-300">
                 Amount
                 <input
                   className={inputClass}
@@ -314,7 +317,7 @@ export function TransactionsPage() {
                 type="button"
                 onClick={() => removeLine(index)}
                 disabled={lines.length <= 2}
-                className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-rose-300 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-lg border border-slate-300 px-3 py-2.5 text-xs font-semibold text-slate-700 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-300 dark:hover:border-rose-800 dark:hover:bg-rose-950/30 dark:hover:text-rose-300"
               >
                 Remove
               </button>
@@ -322,36 +325,48 @@ export function TransactionsPage() {
           ))}
         </div>
 
-        <div className="mt-4 grid gap-3 rounded-lg bg-slate-50 px-4 py-3 text-sm md:grid-cols-3">
-          <p className="flex items-center justify-between gap-4 text-slate-600">
+        <div className="mt-4 grid gap-3 rounded-lg bg-slate-50 px-4 py-3 text-sm dark:bg-slate-800/40 md:grid-cols-3">
+          <p className="flex items-center justify-between gap-4 text-slate-600 dark:text-slate-400">
             Debits
-            <span className="font-semibold text-slate-900">
+            <span className="font-semibold text-slate-900 tabular-nums dark:text-slate-100">
               {formatCents(debitTotal)}
             </span>
           </p>
 
-          <p className="flex items-center justify-between gap-4 text-slate-600">
+          <p className="flex items-center justify-between gap-4 text-slate-600 dark:text-slate-400">
             Credits
-            <span className="font-semibold text-slate-900">
+            <span className="font-semibold text-slate-900 tabular-nums dark:text-slate-100">
               {formatCents(creditTotal)}
             </span>
           </p>
 
-          <p
-            className={`flex items-center justify-between gap-4 ${
-              isBalanced ? "text-emerald-700" : "text-rose-700"
-            }`}
-          >
-            {isBalanced ? "Balanced" : "Difference"}
-            <span className="font-semibold">{formatCents(difference)}</span>
-          </p>
+          <div className="flex items-center justify-between gap-4">
+            {isBalanced ? (
+              <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/10 dark:bg-emerald-950/40 dark:text-emerald-300 dark:ring-emerald-400/20">
+                Balanced
+              </span>
+            ) : (
+              <span className="text-sm text-rose-600 dark:text-rose-400">
+                Difference
+              </span>
+            )}
+            <span
+              className={`font-semibold tabular-nums ${
+                isBalanced
+                  ? "text-emerald-700 dark:text-emerald-300"
+                  : "text-rose-600 dark:text-rose-400"
+              }`}
+            >
+              {formatCents(difference)}
+            </span>
+          </div>
         </div>
 
         <div className="mt-4 flex justify-end">
           <button
             type="submit"
             disabled={submitting || !canSubmit}
-            className="rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-emerald-500 dark:hover:bg-emerald-400"
           >
             {submitting ? "Adding..." : "Add transaction"}
           </button>
@@ -359,26 +374,26 @@ export function TransactionsPage() {
       </form>
 
       {error && (
-        <p className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <p className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300">
           {error}
         </p>
       )}
 
       <div className="mt-6 flex items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold text-slate-900">
+        <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-white">
           Recent transactions
         </h2>
-        <span className="text-sm text-slate-500">
+        <span className="text-sm text-slate-500 dark:text-slate-400">
           {transactions.length} total
         </span>
       </div>
 
       {loading ? (
-        <p className="mt-4 rounded-xl border border-slate-200 bg-white px-5 py-8 text-sm text-slate-500 shadow-sm">
+        <p className="mt-4 rounded-xl border border-slate-200/80 bg-white px-5 py-8 text-sm text-slate-500 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
           Loading transactions...
         </p>
       ) : transactions.length === 0 ? (
-        <p className="mt-4 rounded-xl border border-slate-200 bg-white px-5 py-8 text-sm text-slate-500 shadow-sm">
+        <p className="mt-4 rounded-xl border border-slate-200/80 bg-white px-5 py-8 text-sm text-slate-500 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
           No transactions yet. Add one above.
         </p>
       ) : (
@@ -392,23 +407,21 @@ export function TransactionsPage() {
             return (
               <article
                 key={transaction.id}
-                className="rounded-xl border border-slate-200 bg-white shadow-sm"
+                className="rounded-xl border border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
               >
-                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 px-5 py-4">
-                  <div>
-                    <h3 className="font-semibold text-slate-900">
+                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 px-5 py-4 dark:border-slate-800">
+                  <div className="min-w-0">
+                    <h3 className="font-semibold text-slate-900 dark:text-white">
                       {transaction.description}
                     </h3>
-                    <p className="mt-1 text-sm text-slate-500">
+                    <p className="mt-1 text-sm text-slate-500 tabular-nums dark:text-slate-400">
                       {formatDate(transaction.entryDate)}
-                      {transaction.reference
-                        ? ` • ${transaction.reference}`
-                        : ""}
+                      {transaction.reference ? ` • ${transaction.reference}` : ""}
                     </p>
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <span className="text-sm font-semibold text-slate-900">
+                    <span className="text-sm font-semibold text-slate-900 tabular-nums dark:text-slate-100">
                       {formatCents(total)}
                     </span>
 
@@ -416,30 +429,28 @@ export function TransactionsPage() {
                       type="button"
                       onClick={() => handleDelete(transaction)}
                       disabled={deletingId === transaction.id}
-                      className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-rose-300 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
+                      className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:text-slate-300 dark:hover:border-rose-800 dark:hover:bg-rose-950/30 dark:hover:text-rose-300"
                     >
-                      {deletingId === transaction.id
-                        ? "Deleting..."
-                        : "Delete"}
+                      {deletingId === transaction.id ? "Deleting..." : "Delete"}
                     </button>
                   </div>
                 </div>
 
-                <ul className="divide-y divide-slate-100">
+                <ul className="divide-y divide-slate-100 dark:divide-slate-800">
                   {transaction.lines.map((line) => (
                     <li
                       key={line.id}
-                      className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm"
+                      className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 text-sm"
                     >
-                      <span className="text-slate-700">
+                      <span className="text-slate-700 dark:text-slate-300">
                         {accountName(line.ledgerAccountId)}
                       </span>
                       <span
-                        className={
+                        className={`font-medium tabular-nums ${
                           line.debitCents > 0
-                            ? "font-semibold text-slate-900"
-                            : "font-semibold text-slate-500"
-                        }
+                            ? "text-slate-900 dark:text-slate-100"
+                            : "text-slate-500 dark:text-slate-400"
+                        }`}
                       >
                         {line.debitCents > 0
                           ? `Debit ${formatCents(line.debitCents)}`
