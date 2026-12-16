@@ -18,6 +18,7 @@ Built with React + Vite, TypeScript, Tailwind CSS, Express, Prisma, and SQLite.
   remaining amounts.
 - **Recurring bills** — amounts, frequencies, next due dates, and active status.
 - **Reports** — category spending, monthly cash flow, and CSV export.
+- **Profile** — edit display name, phone, address, and avatar URL.
 - **Authentication** — register, log in, log out, and session-protected routes.
 - **Interface** — responsive layout with a collapsible desktop sidebar, mobile
   navigation, light/dark theme support, and polished charts and tables.
@@ -31,6 +32,7 @@ Built with React + Vite, TypeScript, Tailwind CSS, Express, Prisma, and SQLite.
 - Budgets
 - Bills
 - Reports
+- Profile
 
 Wireframes: [docs/wireframes](docs/wireframes/README.md)
 
@@ -124,6 +126,7 @@ cookie set by login or register.
 
 - `GET /health`
 - `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`
+- `GET|PATCH /users/me`
 - `GET|POST /accounts`, `GET|PATCH|DELETE /accounts/:id`
 - `GET|POST /transactions`, `GET|PATCH|DELETE /transactions/:id`
 - `GET /dashboard/summary`
@@ -139,7 +142,8 @@ Full details: [docs/api.md](docs/api.md)
     npm test
 
 Tests run against a throwaway SQLite database (`server/prisma/test.db`) and
-cover auth, accounts, transactions, and dashboard totals.
+cover auth, accounts, transactions, dashboard, budgets, bills, reports, and
+profile.
 
 ## Documentation
 
@@ -148,6 +152,7 @@ cover auth, accounts, transactions, and dashboard totals.
 - [API Specification](docs/api.md)
 - [Wireframes](docs/wireframes/README.md)
 - [Deployment](docs/deployment.md)
+- [How to Run](docs/how-to-run.md)
 
 ## Security notes
 

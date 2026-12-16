@@ -24,6 +24,17 @@ erDiagram
         string id PK
         string email UK
         string passwordHash
+        string displayName
+        string firstName
+        string lastName
+        string phone
+        string addressLine1
+        string addressLine2
+        string city
+        string province
+        string postalCode
+        string country
+        string avatarUrl
         datetime createdAt
         datetime updatedAt
     }

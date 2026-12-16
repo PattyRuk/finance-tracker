@@ -14,6 +14,8 @@ The project uses `better-sqlite3`, a native SQLite library. On Windows, `npm ins
 
 ### Requirements
 - Docker Desktop (Windows or Mac), **or** Docker Engine with Docker Compose (Linux)
+- Docker Desktop must be running before step 4
+- No Node.js/npm installation required for this option
 
 ### Steps
 
@@ -28,11 +30,13 @@ The project uses `better-sqlite3`, a native SQLite library. On Windows, `npm ins
    JWT_SECRET=replace-with-a-long-random-secret-at-least-32-chars
    ```
 
-   For a fresh random secret (recommended), generate one with:
+   Any long random value works for local testing. For a fresh random secret (recommended), generate one with:
 
    ```
    openssl rand -base64 48
    ```
+
+   (Mac/Linux/Git Bash. On Windows PowerShell you can use: `[Convert]::ToBase64String((1..48 | ForEach-Object { Get-Random -Maximum 256 }) -as [byte[]])`. Or just type any long random string.)
 
    > **Windows tip:** make sure the file is named exactly `.env.docker`, not `.env.docker.txt`. In Notepad, choose "Save as type: All files".
 
@@ -113,7 +117,7 @@ On the login page, choose **Create one** to register a new account, then log in.
 
 ## Optional: run the automated tests
 
-From the project root (Node.js setup from Option 2 required):
+From the project root (after Option 2 setup: dependencies installed and Prisma client generated):
 
 ```
 npm test

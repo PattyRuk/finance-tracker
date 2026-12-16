@@ -34,7 +34,7 @@ button. The interface also supports light and dark themes.
     | [Budgets]        | | Income    | | Expenses  | | Net       |           |
     | [Bills]          | | $1,000.00 | | $450.00   | | $550.00   |           |
     | [Reports]        | +-----------+ +-----------+ +-----------+           |
-    |                  |                                                     |
+    | [Profile]        |                                                     |
     |                  | +-------------------------+ +-------------------+   |
     |                  | | Spending by category    | | Upcoming bills    |   |
     |                  | |      (pie chart)        | | Rent   $1,200.00  |   |
@@ -61,7 +61,7 @@ button. The interface also supports light and dark themes.
     | [Budgets]        | | Reference [_____________]  Status [POSTED v]    | |
     | [Bills]          | |                                                 | |
     | [Reports]        | | Lines                                           | |
-    |                  | | Account [Groceries v] Debit [45.00] Credit [0]  | |
+    | [Profile]        | | Account [Groceries v] Debit [45.00] Credit [0]  | |
     |                  | | Account [Chequing  v] Debit [0.00]  Credit [45] | |
     |                  | | [+ Add line]                [Save transaction]  | |
     |                  | +-------------------------------------------------+ |
@@ -83,7 +83,7 @@ button. The interface also supports light and dark themes.
     | [Budgets]        | +-------------------------------------------------+ |
     | [Bills]          |                                                     |
     | [Reports]        | Active accounts                                     |
-    |                  | --------------------------------------------------- |
+    | [Profile]        | --------------------------------------------------- |
     |                  | Name              Type              Action          |
     |                  | Chequing          Asset             [Archive]       |
     |                  | Groceries         Expense           [Archive]       |
@@ -102,7 +102,7 @@ button. The interface also supports light and dark themes.
     | [Budgets]        | | Category [Groceries v]  Limit [$500]  [Add]     | |
     | [Bills]          | +-------------------------------------------------+ |
     | [Reports]        |                                                     |
-    |                  | Groceries    $125.00 / $500.00   [######------]     |
+    | [Profile]        | Groceries    $125.00 / $500.00   [######------]     |
     |                  | Internet      $80.00 / $100.00   [########----]     |
     |                  | Rent       $1,200.00 / $1,200.00 [##############]   |
     | user@example.com |                                     [Edit] [Delete] |
@@ -120,7 +120,7 @@ button. The interface also supports light and dark themes.
     | [Budgets]        | | Next due [2026-12-25]  Active [x]  [Save]       | |
     | [Bills]          | +-------------------------------------------------+ |
     | [Reports]        |                                                     |
-    |                  | Show: [All] [Active]                                |
+    | [Profile]        | Show: [All] [Active]                                |
     |                  | --------------------------------------------------- |
     |                  | Name       Amount     Frequency  Due       Actions  |
     |                  | Rent       $1,200.00  Monthly    Dec 25    [Edit]   |
@@ -140,11 +140,34 @@ button. The interface also supports light and dark themes.
     | [Budgets]        | |      (bar/pie chart)    | |   (line chart)    |   |
     | [Bills]          | +-------------------------+ +-------------------+   |
     | [Reports]        |                                                     |
-    |                  | From [2026-12-01]  To [2026-12-31]  [Download CSV]  |
+    | [Profile]        | From [2026-12-01]  To [2026-12-31]  [Download CSV]  |
     |                  |                                                     |
     |                  | Category totals                                     |
     |                  | --------------------------------------------------- |
     |                  | Groceries     $45.00                                |
     | user@example.com | Internet      $80.00                                |
     | [Log out]        |                                                     |
+    +------------------+-----------------------------------------------------+
+
+## Profile
+
+    +------------------+-----------------------------------------------------+
+    | FinTrack         | Profile settings                                    |
+    |                  |                                                     |
+    | [Dashboard]      | +------------------+  +---------------------------+  |
+    | [Transactions]   | | Profile picture  |  | Personal details          |  |
+    | [Accounts]       | |                  |  | Display name [__________] |  |
+    | [Budgets]        | |    (avatar)      |  | Email        [read-only]  |  |
+    | [Bills]          | |                  |  | First name   [__________] |  |
+    | [Reports]        | |  Pat             |  | Last name    [__________] |  |
+    | [Profile]        | |  pat@example.com |  | Phone        [__________] |  |
+    |                  | |                  |  |                           |  |
+    |                  | | Avatar URL       |  | Address                   |  |
+    |                  | | [______________] |  | Address 1    [__________] |  |
+    |                  | +------------------+  | Address 2    [__________] |  |
+    |                  |                       | City / Prov / Postal / C  |  |
+    |                  |                       | [____] [____] [____] [__] |  |
+    |                  |                       |                           |  |
+    | user@example.com |                       |            [Save profile] |  |
+    | [Log out]        |                       +---------------------------+  |
     +------------------+-----------------------------------------------------+

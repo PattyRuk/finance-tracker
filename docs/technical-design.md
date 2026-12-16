@@ -2,7 +2,7 @@
 
 **Project:** Personal & Small Business Finance Tracker  
 **Stack:** React + Vite, TypeScript, Tailwind CSS, Express, Prisma, SQLite  
-**Last updated:** December 13 2026  
+**Last updated:** December 16 2026  
 
 ---
 
@@ -20,6 +20,7 @@ Records are stored using a double-entry ledger model: every transaction is a `Jo
 - Track recurring bills, amounts, frequencies, and next due dates.
 - Show income, expense, net cash movement, spending by category, and cash flow.
 - Export filtered transactions as CSV.
+- Let users manage basic profile details (name, contact, address, avatar URL).
 - Protect each user's data with authentication and user-scoped queries.
 
 ## 3. Future goals
@@ -40,6 +41,7 @@ flowchart LR
 
 - The React client is a single-page app served by Vite in development.
 - Vite proxies `/api` requests to the Express server on port 3000.
+- In production (`NODE_ENV=production`), Express serves the built `client/dist` and falls back to `index.html` for client-side routes.
 - The Express API is organized into routes, middleware, and service modules.
 - Prisma reads and writes the local SQLite database.
 - Responses follow a small JSON envelope (`{ data }` or `{ error }`).
@@ -58,13 +60,14 @@ flowchart LR
 | Recharts | Charts | Declarative charts for spending and cash flow. |
 | bcryptjs | Passwords | Password hashing without native build steps. |
 | jsonwebtoken | Sessions | Signed session tokens stored in cookies. |
+| Docker | Deployment | Reproducible single-container run (API + built client + SQLite volume). |
 | Vitest + Supertest | Testing | Fast API integration tests. |
 
 ## 6. Data model summary
 
 Six core entities:
 
-- **User** — owns all financial data.
+- **User** — owns all financial data; also stores optional profile fields (display name, name, phone, address, avatar URL).
 - **LedgerAccount** — an account or category (`ASSET`, `LIABILITY`, `EQUITY`, `INCOME`, `EXPENSE`).
 - **JournalEntry** — the overall transaction.
 - **JournalLine** — one debit or credit posting inside a transaction.
@@ -112,12 +115,12 @@ The API rejects unbalanced transactions with `400 VALIDATION_ERROR` before anyth
 
 ## 11. Frontend structure
 
-- `src/pages` — one component per screen.
+- `src/pages` — one component per screen (including Dashboard, Transactions, Accounts, Budgets, Bills, Reports, Profile, auth pages).
 - The client supports light and dark themes with a persisted preference, a
   collapsible desktop sidebar, and a compact mobile navigation bar.
 - `src/components` — shared UI such as `Layout` and `ProtectedRoute`.
 - `src/services` — typed fetch wrappers around the API.
-- `src/context/AuthContext.tsx` — current user, loading state, login/register/logout.
+- `src/context/AuthContext.tsx` — current user, loading state, login/register/logout/refresh.
 - `src/types` — shared TypeScript types.
 - `src/utils` — formatting helpers.
 
@@ -137,12 +140,12 @@ The API rejects unbalanced transactions with `400 VALIDATION_ERROR` before anyth
 
 ## 13. Security considerations
 
-- Passwords are never returned by the API (`toSafeUser`).
+- Passwords are never returned by the API (`safeUserSelect` / safe user mapping).
 - Session cookies are HTTP-only to prevent JavaScript access.
-- `SameSite=Lax` reduces cross-site request risk; CORS allows only the Vite origin and includes credentials.
+- `SameSite=Lax` reduces cross-site request risk; CORS allows only the Vite origin in development and includes credentials.
 - All input is validated with Zod.
 - Queries are user-scoped to prevent horizontal access.
-- Secrets (`DATABASE_URL`, `JWT_SECRET`) live in `.env`, which is gitignored.
+- Secrets (`DATABASE_URL`, `JWT_SECRET`) live in `.env` / `.env.docker`, which are gitignored.
 
 ## 14. Testing strategy
 
@@ -151,22 +154,27 @@ The API rejects unbalanced transactions with `400 VALIDATION_ERROR` before anyth
 - Global setup deletes the test database and applies migrations.
 - Each test resets tables so tests stay independent.
 - Files run serially because they share one SQLite file.
-- Covered areas: auth, accounts, transactions, and dashboard totals.
+- Covered areas: auth, accounts, transactions, dashboard, budgets, recurring bills, reports, and profile.
 
 ## 15. Running locally
 
 ```bash
 npm install
-cp server/.env.example server/.env   # after the example is added
+cp server/.env.example server/.env
+# set JWT_SECRET in server/.env
 npm run db:migrate
 npm run db:seed
 npm run dev                          # API :3000, client :5173
 npm test
 ```
 
+For the Docker path (recommended for clean demos), see `docs/how-to-run.md`.
+
 ## 16. Future work
 
-- Automated tests for budgets, recurring bills, and reports.
-- Pagination for large transaction lists.
-- Deployment to a hosted environment with a persistent database.
+- Pagination/filtering improvements for large transaction lists.
+- Profile photo upload/storage (currently avatar URL).
+- Password change and account settings.
 - Multi-currency support.
+- CI pipeline for build/test.
+- Move to PostgreSQL for multi-instance deployments.
