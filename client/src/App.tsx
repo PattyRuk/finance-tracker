@@ -5,6 +5,7 @@ import { BudgetsPage } from "./pages/BudgetsPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { LoginPage } from "./pages/LoginPage";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
+import { ProfilePage } from "./pages/ProfilePage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { ReportsPage } from "./pages/ReportsPage";
 import { TransactionsPage } from "./pages/TransactionsPage";
@@ -28,6 +29,7 @@ function App() {
               <Route path="budgets" element={<BudgetsPage />} />
               <Route path="bills" element={<BillsPage />} />
               <Route path="reports" element={<ReportsPage />} />
+              <Route path="profile" element={<ProfilePage />} />
 
               <Route
                 path="*"

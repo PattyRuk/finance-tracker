@@ -13,6 +13,7 @@ import {
   PiggyBank,
   Receipt,
   Sun,
+  UserCircle,
   Wallet,
   X,
 } from "lucide-react";
@@ -25,6 +26,7 @@ const navigation = [
   { label: "Budgets", to: "/budgets", icon: PiggyBank },
   { label: "Bills", to: "/bills", icon: Receipt },
   { label: "Reports", to: "/reports", icon: BarChart3 },
+  { label: "Profile", to: "/profile", icon: UserCircle },
 ];
 
 type Theme = "light" | "dark";
@@ -129,6 +131,8 @@ export function Layout() {
     </button>
   );
 
+  const displayName = user?.displayName?.trim() || user?.email || "";
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 lg:flex">
       {/* Mobile top bar */}
@@ -172,7 +176,7 @@ export function Layout() {
         <div className="border-b border-slate-800 bg-slate-950 px-4 py-4 lg:hidden">
           {navItems(true, () => setMobileOpen(false))}
           <div className="mt-4 border-t border-slate-800 pt-4">
-            <p className="truncate px-3 text-xs text-slate-400">{user?.email}</p>
+            <p className="truncate px-3 text-xs text-slate-400">{displayName}</p>
             <button
               type="button"
               onClick={handleLogout}
@@ -240,8 +244,8 @@ export function Layout() {
 
         <div className="border-t border-slate-800 px-3 py-4">
           {!collapsed && (
-            <p className="truncate px-3 pb-2 text-xs text-slate-400">
-              {user?.email}
+            <p className="truncate px-3 pb-2 text-xs text-slate-400" title={displayName}>
+              {displayName}
             </p>
           )}
           <div className={`grid gap-1 ${collapsed ? "justify-items-center" : ""}`}>
