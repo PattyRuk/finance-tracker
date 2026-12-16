@@ -11,6 +11,17 @@ model User {
   id           String          @id @default(cuid())
   email        String          @unique
   passwordHash String?
+  displayName  String?
+  firstName    String?
+  lastName     String?
+  phone        String?
+  addressLine1 String?
+  addressLine2 String?
+  city         String?
+  province     String?
+  postalCode   String?
+  country      String?
+  avatarUrl    String?
   createdAt    DateTime        @default(now())
   updatedAt    DateTime        @updatedAt
   accounts     LedgerAccount[]
