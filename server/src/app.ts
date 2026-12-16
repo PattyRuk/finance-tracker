@@ -9,6 +9,7 @@ import { dashboardRouter } from "./routes/dashboard.routes.js";
 import { budgetsRouter } from "./routes/budgets.routes.js";
 import { recurringBillsRouter } from "./routes/recurringBills.routes.js";
 import { reportsRouter } from "./routes/reports.routes.js";
+import { usersRouter } from "./routes/users.routes.js";
 import { errorHandler } from "./middleware/error.js";
 
 const app = express();
@@ -23,6 +24,7 @@ app.get("/api/v1/health", (_req, res) => {
 });
 
 app.use("/api/v1/auth", authRouter);
+app.use("/api/v1/users", usersRouter);
 app.use("/api/v1/accounts", accountsRouter);
 app.use("/api/v1/transactions", transactionsRouter);
 app.use("/api/v1/dashboard", dashboardRouter);
