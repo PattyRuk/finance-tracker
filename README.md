@@ -156,3 +156,22 @@ cover auth, accounts, transactions, and dashboard totals.
   `NODE_ENV=production`.
 - Every query is scoped to the authenticated user.
 - `.env` is gitignored; never commit real secrets.
+
+## Run with Docker
+
+Requirements: Docker + Docker Compose.
+
+Create a file named `.env.docker` in the project root (do not commit it) with:
+
+    NODE_ENV=production
+    PORT=3000
+    DATABASE_URL=file:/app/data/dev.db
+    JWT_SECRET=your-long-random-secret
+
+Then build and start:
+
+    docker compose up --build
+
+Open `http://localhost:3000`. Health check: `http://localhost:3000/api/v1/health`.
+
+SQLite data is persisted in the `sqlite_data` volume. Stop with `docker compose down`, or delete data with `docker compose down -v`.
