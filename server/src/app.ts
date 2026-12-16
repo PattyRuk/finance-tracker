@@ -1,3 +1,5 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
@@ -13,8 +15,14 @@ import { usersRouter } from "./routes/users.routes.js";
 import { errorHandler } from "./middleware/error.js";
 
 const app = express();
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const clientDist = path.resolve(__dirname, "../../client/dist");
 
-app.use(cors({ origin: "http://localhost:5173", credentials: true }));
+if (process.env.NODE_ENV !== "production") {
+  app.use(cors({ origin: "http://localhost:5173", credentials: true }));
+}
+
 app.use(express.json());
 app.use(cookieParser());
 app.use(attachUser);
@@ -32,8 +40,8 @@ app.use("/api/v1/budgets", budgetsRouter);
 app.use("/api/v1/recurring-bills", recurringBillsRouter);
 app.use("/api/v1/reports", reportsRouter);
 
-// Return JSON for unknown routes instead of Express's default HTML page.
-app.use((_req, res) => {
+// Unknown API routes should stay JSON (not the React app).
+app.use("/api", (_req, res) => {
   res.status(404).json({
     error: {
       code: "NOT_FOUND",
@@ -41,6 +49,24 @@ app.use((_req, res) => {
     },
   });
 });
+
+if (process.env.NODE_ENV === "production") {
+  app.use(express.static(clientDist));
+
+  // SPA fallback for React Router routes.
+  app.get(/^(?!\/api).*/, (_req, res) => {
+    res.sendFile(path.join(clientDist, "index.html"));
+  });
+} else {
+  app.use((_req, res) => {
+    res.status(404).json({
+      error: {
+        code: "NOT_FOUND",
+        message: "Route not found.",
+      },
+    });
+  });
+}
 
 app.use(errorHandler);
 

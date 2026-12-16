@@ -1,0 +1,14 @@
+services:
+  app:
+    build: .
+    container_name: finance-tracker
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env.docker
+    volumes:
+      - sqlite_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  sqlite_data:
