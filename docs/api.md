@@ -39,7 +39,7 @@ Body:
 
     { "email": "user@example.com", "password": "Password123!" }
 
-- `201` → `{ "data": { "id", "email", "createdAt" } }` and sets the session cookie.
+- `201` → `{ "data": <safe user> }` and sets the session cookie.
 - `409 EMAIL_TAKEN` if the email exists.
 - `400 VALIDATION_ERROR` for a bad email or a password shorter than 8 characters.
 
@@ -47,7 +47,7 @@ Body:
 
 Body: same as register.
 
-- `200` → `{ "data": { "id", "email", "createdAt" } }` and sets the session cookie.
+- `200` → `{ "data": <safe user> }` and sets the session cookie.
 - `401 INVALID_CREDENTIALS` for a wrong email or password.
 
 ### POST /auth/logout
@@ -56,8 +56,58 @@ Body: same as register.
 
 ### GET /auth/me
 
-- `200` → `{ "data": { "id", "email", "createdAt" } }`.
+- `200` → `{ "data": <safe user> }`.
 - `401 UNAUTHORIZED` when not logged in.
+
+Safe user shape (password hash is never returned):
+
+    {
+      "id": "...",
+      "email": "user@example.com",
+      "displayName": null,
+      "firstName": null,
+      "lastName": null,
+      "phone": null,
+      "addressLine1": null,
+      "addressLine2": null,
+      "city": null,
+      "province": null,
+      "postalCode": null,
+      "country": null,
+      "avatarUrl": null,
+      "createdAt": "2026-12-16T00:00:00.000Z"
+    }
+
+## Profile
+
+All endpoints require authentication.
+
+### GET /users/me
+
+- `200` → `{ "data": <safe user> }`
+- `404 NOT_FOUND` if the user record is missing.
+
+### PATCH /users/me
+
+Body (all fields optional; empty string or `null` clears a value):
+
+    {
+      "displayName": "Pat",
+      "firstName": "Patrick",
+      "lastName": "Rukundo",
+      "phone": "204-555-0100",
+      "addressLine1": "123 Main St",
+      "addressLine2": "Unit 4",
+      "city": "Winnipeg",
+      "province": "MB",
+      "postalCode": "R3C 1A1",
+      "country": "Canada",
+      "avatarUrl": "https://example.com/avatar.png"
+    }
+
+- `avatarUrl` must be `null`/empty or start with `http://` or `https://`.
+- `200` → `{ "data": <updated safe user> }`
+- `400 VALIDATION_ERROR` for invalid input.
 
 ## Accounts
 
@@ -213,7 +263,7 @@ Body: `{ "limitCents": 60000 }`
 ### DELETE /budgets/:id
 
 - `204`
-- `404 NOT_FOUND`
+- `404_NOT_FOUND`
 
 ## Recurring bills
 
@@ -260,8 +310,6 @@ Replaces the bill fields. Body is the same as `POST`.
 
 ### DELETE /recurring-bills/:id
 
-Deactivates the bill (`isActive = false`).
-
 - `204`
 - `404 NOT_FOUND`
 
@@ -269,22 +317,20 @@ Deactivates the bill (`isActive = false`).
 
 All endpoints require authentication.
 
-### GET /reports/category-summary?month=YYYY-MM
+### GET /reports/category-summary?from=YYYY-MM-DD&to=YYYY-MM-DD
 
-`200` → `{ "data": [ { "categoryAccountId", "categoryName", "actualCents" } ] }`
-for every active EXPENSE account.
+Returns spending totals grouped by expense category for the date range.
 
-### GET /reports/cash-flow?from=YYYY-MM-DD&to=YYYY-MM-DD
+- `200` → `{ "data": [ { "categoryAccountId", "categoryName", "totalCents" }, ... ] }`
 
-`200` → one row per month:
+### GET /reports/cash-flow?months=6
 
-    {
-      "data": [
-        { "month": "2026-12", "incomeCents": 10000, "expenseCents": 4500, "netCents": 5500 }
-      ]
-    }
+Returns monthly income/expense/net totals (default recent months).
+
+- `200` → `{ "data": [ { "month", "incomeCents", "expenseCents", "netCents" }, ... ] }`
 
 ### GET /reports/transactions.csv?from=YYYY-MM-DD&to=YYYY-MM-DD
 
-Returns `text/csv` with a `Content-Disposition` attachment header. Columns:
-Date, Description, Reference, Total Cents, Status.
+Returns a CSV export of transactions in the date range.
+
+- `200` → `text/csv` file download
